@@ -4,7 +4,7 @@ Interactive companion to our investor prospectus. The portfolio holds five iShar
 (25% ACWI, 15% ACWV, 35% AGG, 15% SHY, 10% IAU), rebalanced quarterly with 10 bps transaction costs,
 and is compared with the iShares Core Moderate Allocation fund (AOM, 40/60).
 
-**Live app:** https://financialmodellinggroupl-qu6ixuxmusuwxqz3cndmmw.streamlit.app/
+**Live app:** https://financialmodellinggroupl-qu6ixuxmusuwxqz3cndmmw.streamlit.app/](https://fm-group-l-portfolio-app-pavreoredz2phoattxhwce.streamlit.app/
 
 ## What you can change
 - "Your mix": the split between shares, bonds and gold (presets Safer / Ours / Growth, or sliders).
