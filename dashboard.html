@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f172a; --muted: #64748b; --line: #e8ecf3;
+    --ours: #4f46e5; --yours: #10b981; --bench: #94a3b8;
+    --shares: #4f46e5; --bonds: #0ea5e9; --gold: #f59e0b;
+    --card: #ffffff; --radius: 22px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: transparent; color-scheme: light; }
+  body { font-family: 'Inter', system-ui, sans-serif; color: var(--ink); letter-spacing: -0.01em; padding: 4px 6px 24px; }
+  .title { font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 700; font-size: 23px; letter-spacing: -0.02em; margin: 0; }
+  .sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .card { background: var(--card); border-radius: var(--radius); padding: 24px 26px;
+          box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 12px 32px -12px rgba(15,23,42,.14); }
+  .grid-top { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+  .grid-bottom { display: grid; grid-template-columns: 1fr 1.3fr; gap: 20px; margin-top: 20px; }
+  @media (max-width: 860px) { .grid-top, .grid-bottom { grid-template-columns: 1fr; } }
+
+  /* ---------- hero ---------- */
+  .hero-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .big { font-family: 'Space Grotesk', sans-serif; font-size: 54px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; margin-top: 10px;
+         background: linear-gradient(90deg, #312e81, #4f46e5 55%, #10b981); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .chip { display: inline-block; font-size: 13px; font-weight: 600; color: #065f46; background: #d1fae5; border-radius: 999px; padding: 5px 12px; margin-left: 10px; vertical-align: 14px; }
+  .pills { display: inline-flex; background: #f1f4f9; border-radius: 999px; padding: 4px; gap: 2px; }
+  .pill { border: 0; background: transparent; font: 600 13px 'Inter', sans-serif; color: var(--muted); padding: 7px 14px; border-radius: 999px; cursor: pointer; transition: all .2s; }
+  .pill.on { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(15,23,42,.12); }
+  .chart-bar { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 4px; flex-wrap: wrap; gap: 10px; }
+  .legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 18px; height: 4px; border-radius: 4px; vertical-align: middle; margin-right: 6px; }
+  #chart { position: relative; flex: 1; min-height: 300px; }
+  .hero-card { display: flex; flex-direction: column; }
+  #chart svg { display: block; }
+  .tip { position: absolute; pointer-events: none; background: #0f172a; color: #fff; font-size: 12px; border-radius: 10px; padding: 8px 10px; opacity: 0; transition: opacity .15s; white-space: nowrap; box-shadow: 0 8px 20px rgba(15,23,42,.25); }
+  .tip b { font-weight: 600; }
+
+  /* ---------- your mix ---------- */
+  .mix { background: radial-gradient(120% 90% at 100% 0%, #4338ca 0%, #1e1b4b 55%, #0f172a 100%); color: #e2e8f0; position: relative; overflow: hidden; }
+  .mix::after { content: ""; position: absolute; width: 220px; height: 220px; right: -70px; bottom: -90px; border-radius: 50%;
+                background: radial-gradient(circle, rgba(16,185,129,.35), transparent 70%); pointer-events: none; }
+  .mix .title { color: #fff; }
+  .mix .sub { color: #a5b4fc; }
+  .mix .pills { background: rgba(255,255,255,.08); margin-top: 16px; display: flex; }
+  .mix .pill { color: #c7d2fe; flex: 1; }
+  .mix .pill.on { background: #fff; color: #1e1b4b; }
+  .allocbar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; margin: 18px 0 6px; background: rgba(255,255,255,.1); }
+  .allocbar div { transition: width .25s ease; }
+  .slider { margin-top: 14px; }
+  .slider .row { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; color: #e2e8f0; margin-bottom: 6px; }
+  .slider .val { font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: #fff; }
+  .slider .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 999px; outline: none; cursor: pointer;
+                      background: linear-gradient(90deg, var(--c) var(--p), rgba(255,255,255,.15) var(--p)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 4px solid var(--c); box-shadow: 0 3px 10px rgba(0,0,0,.35); transition: transform .15s; }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 4px solid var(--c); }
+  .lbl { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #a5b4fc; margin: 18px 0 8px; }
+  .mix .reb .pill { font-size: 12px; padding: 7px 6px; }
+  .settings { display: grid; grid-template-columns: .8fr 1.2fr; gap: 12px; }
+  select { width: 100%; font: 600 13px 'Inter', sans-serif; color: #fff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); border-radius: 12px; padding: 9px 10px; outline: none; }
+  select option { color: #0f172a; }
+  .result { margin-top: 20px; padding: 16px 18px; border-radius: 16px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); position: relative; z-index: 1; }
+  .result .l { font-size: 13px; color: #c7d2fe; }
+  .result .v { font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; color: #6ee7b7; letter-spacing: -0.03em; }
+  .result .d { font-size: 12.5px; color: #c7d2fe; }
+  .warn { font-size: 12px; color: #fcd34d; margin-top: 8px; min-height: 16px; }
+
+  /* ---------- 3D KPI cards ---------- */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 20px; perspective: 900px; }
+  @media (max-width: 860px) { .kpis { grid-template-columns: 1fr 1fr; } }
+  .kpi { position: relative; border-radius: var(--radius); padding: 20px 22px 18px; color: #fff; overflow: hidden;
+         transform-style: preserve-3d; transition: transform .25s ease, box-shadow .25s ease; will-change: transform;
+         box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.06), 0 18px 30px -14px var(--glow), 0 30px 60px -30px rgba(15,23,42,.45); }
+  .kpi::before { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255,255,255,.28), rgba(255,255,255,0) 45%); pointer-events: none; }
+  .kpi::after { content: ""; position: absolute; width: 140px; height: 140px; right: -40px; top: -50px; border-radius: 50%; background: rgba(255,255,255,.14); }
+  .kpi.k1 { background: linear-gradient(135deg, #6366f1, #3730a3); --glow: rgba(79,70,229,.7); }
+  .kpi.k2 { background: linear-gradient(135deg, #fb7185, #e11d48); --glow: rgba(225,29,72,.6); }
+  .kpi.k3 { background: linear-gradient(135deg, #34d399, #047857); --glow: rgba(5,150,105,.65); }
+  .kpi.k4 { background: linear-gradient(135deg, #fbbf24, #ea580c); --glow: rgba(234,88,12,.6); }
+  .kpi .ico { width: 38px; height: 38px; border-radius: 12px; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; transform: translateZ(30px); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+  .kpi .name { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 19px; margin-top: 14px; transform: translateZ(25px); }
+  .kpi .v { font-family: 'Space Grotesk', sans-serif; font-size: 36px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-top: 2px; transform: translateZ(40px); text-shadow: 0 6px 18px rgba(0,0,0,.18); }
+  .kpi .s { font-size: 12px; opacity: .85; transform: translateZ(20px); }
+  .kpi .cmp { display: inline-block; margin-top: 12px; font-size: 12.5px; font-weight: 600; background: rgba(255,255,255,.2); border-radius: 999px; padding: 5px 11px; transform: translateZ(30px); }
+
+  /* ---------- holdings ---------- */
+  .hold { display: grid; grid-template-columns: 52px 1fr 150px; align-items: center; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); }
+  .hold:first-of-type { border-top: 0; }
+  .tick { width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font: 700 11.5px 'Inter', sans-serif; color: #fff;
+          box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 16px -8px var(--g); }
+  .hname { font-weight: 600; font-size: 14.5px; }
+  .hfund { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .bars { font-size: 12px; color: var(--muted); }
+  .bars .b { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+  .bars .track { flex: 1; height: 7px; background: #f1f4f9; border-radius: 999px; overflow: hidden; }
+  .bars .fill { height: 100%; border-radius: 999px; transition: width .25s ease; }
+  .bars .n { width: 34px; text-align: right; font-weight: 600; color: var(--ink); }
+
+  /* ---------- scorecard table ---------- */
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; margin-top: 14px; }
+  th { font-size: 12px; font-weight: 600; color: var(--muted); text-align: right; padding: 0 0 10px 10px; }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; }
+  th span { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+  td { text-align: right; padding: 10px 0 10px 10px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  td:first-child { color: #334155; font-weight: 500; }
+  td.best b { background: #ecfdf5; color: #047857; padding: 3px 8px; border-radius: 8px; }
+  tr.sep td { border-top: 2px solid #e2e8f0; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 12px; }
+</style>
+</head>
+<body>
+
+<div class="grid-top">
+  <section class="card hero-card">
+    <div class="hero-head">
+      <div>
+        <h2 class="title">Growth of $10,000</h2>
+        <div class="sub" id="heroSub"></div>
+      </div>
+      <div class="pills" id="periodPills"></div>
+    </div>
+    <div><span class="big" id="bigValue">$0</span><span class="chip" id="chip"></span></div>
+    <div class="chart-bar">
+      <div class="legend" id="legend"></div>
+      <div class="pills" id="viewPills"></div>
+    </div>
+    <div id="chart"><div class="tip" id="tip"></div></div>
+  </section>
+
+  <aside class="card mix">
+    <h2 class="title">Your mix</h2>
+    <div class="sub">Drag the sliders: everything updates as you move</div>
+    <div class="pills" id="presetPills"></div>
+    <div class="allocbar" id="allocbar"></div>
+    <div id="sliders"></div>
+    <div class="warn" id="warn"></div>
+    <div class="lbl">Rebalance</div>
+    <div class="pills reb" id="rebPills" style="display:flex;margin-top:0"></div>
+    <div class="settings" style="margin-top:14px">
+      <div>
+        <div class="lbl" style="margin-top:4px">Trading cost</div>
+        <select id="cost"></select>
+      </div>
+      <div>
+        <div class="lbl" style="margin-top:4px">Benchmark</div>
+        <select id="bench"></select>
+      </div>
+    </div>
+    <div class="result">
+      <div class="l">Your $10,000 would be worth</div>
+      <div class="v" id="yourValue">$0</div>
+      <div class="d" id="yourDiff"></div>
+    </div>
+  </aside>
+</div>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="grid-bottom">
+  <section class="card">
+    <h2 class="title">What you hold</h2>
+    <div class="sub">Five low-cost ETFs · our weights vs your mix</div>
+    <div id="holdings" style="margin-top:8px"></div>
+  </section>
+  <section class="card">
+    <h2 class="title" id="scoreTitle">Scorecard</h2>
+    <div class="sub">All measures per year unless stated · best value in each row highlighted</div>
+    <div style="overflow-x:auto"><table id="score"></table></div>
+    <div class="note">Beta is not annualized. Alpha, tracking error and information ratio are measured against the selected benchmark.</div>
+  </section>
+</div>
+
+<script id="core">
+// ======================================================================================
+// CORE CALCULATIONS: line-by-line copies of the Python functions in app.py / the notebook
+// ======================================================================================
+const PPY = 12;
+const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+const std = a => { const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); };
+const cov = (a, b) => { const ma = mean(a), mb = mean(b); return a.reduce((s, x, i) => s + (x - ma) * (b[i] - mb), 0) / (a.length - 1); };
+
+function isRebalanceMonth(dateStr, freq) {
+  const m = Number(dateStr.slice(5, 7));
+  if (freq === "M") return true;
+  if (freq === "Q") return [3, 6, 9, 12].includes(m);
+  if (freq === "A") return m === 12;
+  return false;
+}
+
+// same as backtest(returns, target_weights, rebalance, cost_bps) in Python
+function backtest(D, s, weights, freq, costBps) {
+  const tickers = Object.keys(weights).filter(t => weights[t] > 0);
+  const target = tickers.map(t => weights[t]);
+  const costRate = costBps / 10000;
+  let w = target.slice();
+  const out = [];
+  for (let i = s; i < D.dates.length; i++) {
+    const r = tickers.map(t => D.returns[t][i]);
+    const rp = w.reduce((acc, wk, k) => acc + wk * r[k], 0);
+    const drift = w.map((wk, k) => wk * (1 + r[k]) / (1 + rp));
+    let cost = 0;
+    if (isRebalanceMonth(D.dates[i], freq)) {
+      const turnover = target.reduce((acc, tk, k) => acc + Math.abs(tk - drift[k]), 0);
+      cost = turnover * costRate;
+      w = target.slice();
+    } else {
+      w = drift;
+    }
+    out.push((1 + rp) * (1 - cost) - 1);
+  }
+  return out;
+}
+
+function growthOfOne(r) { const g = [1]; r.forEach(x => g.push(g[g.length - 1] * (1 + x))); return g; }
+function drawdownPath(r) { const g = growthOfOne(r); let peak = -Infinity; return g.map(v => { peak = Math.max(peak, v); return v / peak - 1; }); }
+
+function absoluteMetrics(r, rf) {
+  const ex = r.map((x, i) => x - rf[i]);
+  const years = r.length / PPY;
+  const prod = r.reduce((p, x) => p * (1 + x), 1);
+  return {
+    avg: mean(r) * PPY,
+    cagr: prod ** (1 / years) - 1,
+    vol: std(r) * Math.sqrt(PPY),
+    sharpe: mean(ex) * PPY / (std(ex) * Math.sqrt(PPY)),
+    mdd: Math.min(...drawdownPath(r)),
+  };
+}
+
+function relativeMetrics(r, b, rf) {
+  const y = r.map((x, i) => x - rf[i]), x = b.map((v, i) => v - rf[i]);
+  const beta = cov(y, x) / cov(x, x);
+  const alpha = mean(y) - beta * mean(x);
+  const active = r.map((v, i) => v - b[i]);
+  const te = std(active) * Math.sqrt(PPY);
+  return { beta, alpha: alpha * PPY, te, ir: mean(active) * PPY / te };
+}
+
+function positiveYears(r, dates) {
+  const by = {};
+  r.forEach((x, i) => { const yr = dates[i].slice(0, 4); by[yr] = by[yr] || { g: 1, n: 0 }; by[yr].g *= 1 + x; by[yr].n += 1; });
+  let pos = 0, full = 0;
+  Object.values(by).forEach(o => { if (o.n === 12) { full += 1; if (o.g - 1 > 0) pos += 1; } });
+  return [pos, full];
+}
+
+function mixToWeights(sh, bo, go) {
+  const tot = sh + bo + go, s = sh / tot, b = bo / tot, g = go / tot;
+  const w = { ACWI: s * 25 / 40, ACWV: s * 15 / 40, AGG: b * 35 / 50, SHY: b * 15 / 50, IAU: g };
+  Object.keys(w).forEach(k => { if (!(w[k] > 0)) delete w[k]; });
+  return w;
+}
+</script>
+
+<script>
+const D = __PAYLOAD__;
+
+// ---------------------------------- state ----------------------------------
+const S = { shares: 60, bonds: 30, gold: 10, preset: "Growth", reb: "Q", cost: 10, bench: "AOM", period: "Since 2011", view: "growth" };
+
+// ---------------------------------- helpers ----------------------------------
+const $ = id => document.getElementById(id);
+const pct = (v, d = 1) => (v * 100).toFixed(d).replace("-", "−") + "%";
+const money = v => "$" + Math.round(v).toLocaleString("en-US");
+const fmtDate = s => new Date(s + "T00:00:00").toLocaleDateString("en-US", { month: "short", year: "numeric" });
+const ease = t => 1 - Math.pow(1 - t, 3);
+
+function animateNumber(el, to, fmt, ms = 450) {
+  const from = el._v ?? to; el._v = to;
+  cancelAnimationFrame(el._raf); const t0 = performance.now();
+  const step = now => { const t = Math.min(1, (now - t0) / ms); el.textContent = fmt(from + (to - from) * ease(t)); if (t < 1) el._raf = requestAnimationFrame(step); };
+  el._raf = requestAnimationFrame(step);
+}
+
+function pills(container, options, current, onPick) {
+  container.innerHTML = "";
+  options.forEach(([val, label]) => {
+    const b = document.createElement("button"); b.className = "pill" + (val === current ? " on" : ""); b.textContent = label;
+    b.onclick = () => { onPick(val); [...container.children].forEach(c => c.classList.remove("on")); b.classList.add("on"); };
+    container.appendChild(b);
+  });
+}
+
+// ---------------------------------- controls ----------------------------------
+pills($("periodPills"), Object.keys(D.periods).map(k => [k, k]), S.period, v => { S.period = v; update(); });
+pills($("viewPills"), [["growth", "Growth"], ["dd", "Drops from peak"]], S.view, v => { S.view = v; update(); });
+pills($("presetPills"), Object.keys(D.presets).map(k => [k, k]), S.preset, v => {
+  S.preset = v; [S.shares, S.bonds, S.gold] = D.presets[v];
+  ["shares", "bonds", "gold"].forEach(k => { $("sl_" + k).value = S[k]; }); update();
+});
+pills($("rebPills"), D.rebalance, S.reb, v => { S.reb = v; update(); });
+[0, 5, 10, 15, 20, 25, 30, 40, 50].forEach(v => $("cost").add(new Option(v + " bps", v, v === 10, v === 10)));
+Object.entries(D.benchmarks).forEach(([k, lab]) => $("bench").add(new Option(lab, k, k === S.bench, k === S.bench)));
+$("cost").onchange = e => { S.cost = Number(e.target.value); update(); };
+$("bench").onchange = e => { S.bench = e.target.value; update(); };
+
+const SL = [["shares", "Shares", "var(--shares)", "#818cf8"], ["bonds", "Bonds", "var(--bonds)", "#38bdf8"], ["gold", "Gold", "var(--gold)", "#fbbf24"]];
+$("sliders").innerHTML = SL.map(([k, lab, , c]) => `
+  <div class="slider">
+    <div class="row"><span><span class="dot" style="background:${c}"></span>${lab}</span><span class="val" id="v_${k}"></span></div>
+    <input type="range" min="0" max="100" step="5" id="sl_${k}" value="${S[k]}" style="--c:${c}">
+  </div>`).join("");
+SL.forEach(([k]) => $("sl_" + k).addEventListener("input", e => {
+  S[k] = Number(e.target.value); S.preset = null;
+  [...$("presetPills").children].forEach(c => c.classList.remove("on")); update();
+}));
+
+// ---------------------------------- chart (SVG, animated) ----------------------------------
+const NS = "http://www.w3.org/2000/svg";
+const chartBox = $("chart");
+const svg = document.createElementNS(NS, "svg"); chartBox.insertBefore(svg, $("tip"));
+let shown = null, target = null, anim = null, chartDates = [];
+
+// Fixed y-axis: the range is set from the most extreme mixes (all shares, all bonds, all gold),
+// so it does not move while the sliders are dragged. It only changes with period, view,
+// rebalancing, trading cost or benchmark.
+const AXIS = { key: null, range: [0, 0] };
+function setAxis(s, extra) {
+  const key = [S.period, S.view, S.reb, S.cost, S.bench].join("|");
+  if (AXIS.key === key) return;
+  const view = S.view === "dd" ? drawdownPath : growthOfOne;
+  const vals = [[100, 0, 0], [0, 100, 0], [0, 0, 100]].flatMap(m => view(backtest(D, s, mixToWeights(...m), S.reb, S.cost)));
+  extra.forEach(v => vals.push(...v));
+  AXIS.key = key; AXIS.range = [Math.min(...vals), Math.max(...vals)];
+}
+
+function niceTicks(lo, hi, n = 5) {
+  const span = hi - lo || 1, raw = span / n, mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => span / s <= n) || mag * 10;
+  const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) t.push(v); return t;
+}
+
+function render(series) {
+  const W = chartBox.clientWidth, H = Math.max(300, chartBox.clientHeight), L = 54, R = 10, T = 10, B = 28;
+  svg.setAttribute("width", W); svg.setAttribute("height", H); svg.innerHTML = "";
+  const all = series.flatMap(s => s.values);
+  let [lo, hi] = AXIS.range;
+  lo = Math.min(lo, ...all); hi = Math.max(hi, ...all);
+  if (S.view === "dd") { hi = 0; lo = Math.min(lo, -0.05); } else { const p = (hi - lo) * 0.08; lo -= p; hi += p; }
+  const n = series[0].values.length;
+  const X = i => L + (W - L - R) * i / (n - 1), Y = v => T + (H - T - B) * (hi - v) / (hi - lo);
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); svg.appendChild(e); return e; };
+
+  // gradient for the area under our portfolio
+  const defs = el("defs", {});
+  defs.innerHTML = `<linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f46e5" stop-opacity=".18"/><stop offset="1" stop-color="#4f46e5" stop-opacity="0"/></linearGradient>
+                    <linearGradient id="gDD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10b981" stop-opacity="0"/><stop offset="1" stop-color="#10b981" stop-opacity=".22"/></linearGradient>`;
+  niceTicks(lo, hi).forEach(v => {
+    el("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "#eef1f6" });
+    const t = el("text", { x: L - 10, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: "#94a3b8", "font-family": "Inter" });
+    t.textContent = S.view === "dd" ? pct(v, 0) : "$" + (v * 10).toFixed(v * 10 >= 100 ? 0 : 1) + "k";
+  });
+  const years = [...new Set(chartDates.map(d => d.slice(0, 4)))];
+  const stepY = years.length > 10 ? 2 : 1;
+  chartDates.forEach((d, i) => {
+    if (d.slice(5, 7) === "01" && Number(d.slice(0, 4)) % stepY === 0) {
+      const t = el("text", { x: X(i), y: H - 8, "text-anchor": "middle", "font-size": 11, fill: "#94a3b8", "font-family": "Inter" }); t.textContent = d.slice(0, 4);
+    }
+  });
+  const path = vals => vals.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1)).join("");
+  const ref = S.view === "dd" ? series[1] : series[0];
+  el("path", { d: path(ref.values) + `L${X(n - 1)},${S.view === "dd" ? Y(0) : H - B}L${X(0)},${S.view === "dd" ? Y(0) : H - B}Z`, fill: S.view === "dd" ? "url(#gDD)" : "url(#gArea)" });
+  [...series].reverse().forEach(s => el("path", { d: path(s.values), fill: "none", stroke: s.color, "stroke-width": s.width, "stroke-dasharray": s.dash || "", "stroke-linejoin": "round", "stroke-linecap": "round" }));
+
+  // hover
+  const guide = el("line", { y1: T, y2: H - B, stroke: "#cbd5e1", "stroke-dasharray": "3 3", opacity: 0 });
+  const dots = series.map(s => el("circle", { r: 4.5, fill: "#fff", stroke: s.color, "stroke-width": 2.5, opacity: 0 }));
+  const hit = el("rect", { x: L, y: T, width: W - L - R, height: H - T - B, fill: "transparent" });
+  const tip = $("tip");
+  hit.onmousemove = e => {
+    const i = Math.max(0, Math.min(n - 1, Math.round((e.offsetX - L) / (W - L - R) * (n - 1))));
+    guide.setAttribute("x1", X(i)); guide.setAttribute("x2", X(i)); guide.setAttribute("opacity", 1);
+    dots.forEach((dt, k) => { dt.setAttribute("cx", X(i)); dt.setAttribute("cy", Y(series[k].values[i])); dt.setAttribute("opacity", 1); });
+    tip.innerHTML = `<b>${fmtDate(chartDates[i])}</b><br>` + series.map(s => `<span style="color:${s.tipColor}">●</span> ${s.name}: <b>${S.view === "dd" ? pct(s.values[i]) : money(s.values[i] * 10000)}</b>`).join("<br>");
+    tip.style.opacity = 1; const tx = X(i) + 14; tip.style.left = (tx + 200 > W ? X(i) - 214 : tx) + "px"; tip.style.top = "12px";
+  };
+  hit.onmouseleave = () => { tip.style.opacity = 0; guide.setAttribute("opacity", 0); dots.forEach(d => d.setAttribute("opacity", 0)); };
+}
+
+function drawChart(series) {
+  target = series;
+  if (!shown || shown.length !== series.length || shown[0].values.length !== series[0].values.length) { shown = series; render(series); return; }
+  const from = shown.map(s => s.values.slice()); const t0 = performance.now();
+  cancelAnimationFrame(anim);
+  const step = now => {
+    const t = ease(Math.min(1, (now - t0) / 380));
+    shown = target.map((s, k) => ({ ...s, values: s.values.map((v, i) => from[k][i] + (v - from[k][i]) * t) }));
+    render(shown); if (t < 1) anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+window.addEventListener("resize", () => shown && render(shown));
+
+// ---------------------------------- KPI cards (3D tilt) ----------------------------------
+const ICONS = {
+  k1: '<path d="M3 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+  k2: '<path d="M4 6l6 6 4-4 6 8M20 16v-5M20 16h-5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  k3: '<path d="M12 4v16M5 8h14M5 8l-2 6h4zM19 8l-2 6h4z" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round"/>',
+  k4: '<rect x="4" y="5" width="16" height="15" rx="3" stroke="#fff" stroke-width="2" fill="none"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>',
+};
+$("kpis").innerHTML = ["k1", "k2", "k3", "k4"].map(k => `
+  <div class="kpi ${k}" id="${k}">
+    <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24">${ICONS[k]}</svg></div>
+    <div class="name"></div><div class="v"></div><div class="s"></div><div class="cmp"></div>
+  </div>`).join("");
+document.querySelectorAll(".kpi").forEach(c => {
+  c.addEventListener("mousemove", e => {
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    c.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg) translateY(-4px)`;
+  });
+  c.addEventListener("mouseleave", () => { c.style.transform = ""; });
+});
+
+function setKpi(k, name, valueText, sub, cmpText) {
+  const c = $(k); c.querySelector(".name").textContent = name; c.querySelector(".v").textContent = valueText;
+  c.querySelector(".s").textContent = sub; c.querySelector(".cmp").innerHTML = cmpText;
+}
+const arrow = better => better ? "▲" : "▼";
+
+// ---------------------------------- holdings ----------------------------------
+const GROUP_COL = { Shares: ["#6366f1", "#4338ca"], Bonds: ["#38bdf8", "#0284c7"], Gold: ["#fbbf24", "#d97706"] };
+$("holdings").innerHTML = Object.entries(D.holdings).map(([t, [name, fund, grp]]) => `
+  <div class="hold">
+    <div class="tick" style="background:linear-gradient(135deg,${GROUP_COL[grp][0]},${GROUP_COL[grp][1]});--g:${GROUP_COL[grp][1]}">${t}</div>
+    <div><div class="hname">${name}</div><div class="hfund">${fund}</div></div>
+    <div class="bars">
+      <div class="b"><span style="width:32px">Ours</span><div class="track"><div class="fill" style="width:${Math.min(100, D.ours[t] / 0.4 * 100)}%;background:#4f46e5"></div></div><span class="n">${pct(D.ours[t], 0)}</span></div>
+      <div class="b"><span style="width:32px">Yours</span><div class="track"><div class="fill" id="hf_${t}" style="background:#10b981"></div></div><span class="n" id="hn_${t}"></span></div>
+    </div>
+  </div>`).join("");
+
+// ---------------------------------- main update ----------------------------------
+function update() {
+  const s = D.periods[S.period];
+  const dates = D.dates.slice(s);
+  chartDates = [s === 0 ? D.date0 : D.dates[s - 1], ...dates];
+  const rf = D.rf.slice(s);
+  const tot = S.shares + S.bonds + S.gold;
+
+  // sliders + allocation bar
+  SL.forEach(([k, , , c]) => { const el = $("sl_" + k); el.style.setProperty("--p", S[k] + "%"); $("v_" + k).textContent = S[k] + "%"; });
+  $("allocbar").innerHTML = tot ? SL.map(([k, , , c]) => `<div style="width:${S[k] / tot * 100}%;background:${c}"></div>`).join("") : "";
+  $("warn").textContent = tot === 0 ? "Your mix needs at least one asset above 0%." : tot !== 100 ? `Adds up to ${tot}%, rescaled to 100%` : "";
+  if (tot === 0) return;
+
+  const yw = mixToWeights(S.shares, S.bonds, S.gold);
+  const ours = backtest(D, s, D.ours, D.ourRebalance, D.ourCost);
+  const yours = backtest(D, s, yw, S.reb, S.cost);
+  const bench = D.returns[S.bench].slice(s);
+  const benchName = D.benchmarks[S.bench];
+
+  const A = { ours: absoluteMetrics(ours, rf), yours: absoluteMetrics(yours, rf), bench: absoluteMetrics(bench, rf) };
+  const Rm = { ours: relativeMetrics(ours, bench, rf), yours: relativeMetrics(yours, bench, rf) };
+  const fv = r => 10000 * r.reduce((p, x) => p * (1 + x), 1);
+  const F = { ours: fv(ours), yours: fv(yours), bench: fv(bench) };
+
+  // hero
+  $("heroSub").textContent = `Invested in our portfolio in ${fmtDate(chartDates[0])} · value at ${fmtDate(dates[dates.length - 1])}`;
+  animateNumber($("bigValue"), F.ours, money);
+  $("chip").textContent = `${pct(A.ours.avg)} a year on average`;
+  $("legend").innerHTML = `<span><i style="background:#4f46e5"></i>Our portfolio</span><span><i style="background:#10b981"></i>Your mix</span>
+                           <span><i style="background:repeating-linear-gradient(90deg,#94a3b8 0 5px,transparent 5px 9px)"></i>${benchName}</span>`;
+  const mk = (name, color, values, width, dash, tipColor) => ({ name, color, values, width, dash, tipColor: tipColor || color });
+  const view = S.view === "dd" ? drawdownPath : growthOfOne;
+  setAxis(s, [view(ours), view(bench)]);
+  drawChart([mk("Our portfolio", "#4f46e5", view(ours), 3), mk("Your mix", "#10b981", view(yours), 3), mk(benchName, "#94a3b8", view(bench), 2, "5 5")]);
+
+  // your result
+  animateNumber($("yourValue"), F.yours, money);
+  const diff = F.yours - F.ours;
+  $("yourDiff").textContent = Math.abs(diff) < 1 ? "Same as our portfolio" : `${diff > 0 ? "+" : "−"}${money(Math.abs(diff))} vs our portfolio`;
+
+  // KPI cards
+  const [po, no] = positiveYears(ours, dates), [py] = positiveYears(yours, dates);
+  setKpi("k1", "Ups and downs", pct(A.ours.vol), "Volatility per year · our portfolio", `${arrow(A.yours.vol <= A.ours.vol)} Your mix ${pct(A.yours.vol)}`);
+  setKpi("k2", "Worst drop", pct(A.ours.mdd), "Maximum drawdown · our portfolio", `${arrow(A.yours.mdd >= A.ours.mdd)} Your mix ${pct(A.yours.mdd)}`);
+  setKpi("k3", "Reward per risk", A.ours.sharpe.toFixed(2).replace("-", "−"), "Sharpe ratio · our portfolio", `${arrow(A.yours.sharpe >= A.ours.sharpe)} Your mix ${A.yours.sharpe.toFixed(2)}`);
+  setKpi("k4", "Positive years", `${po} of ${no}`, "Full calendar years · our portfolio", `${arrow(py >= po)} Your mix ${py} of ${no}`);
+
+  // holdings
+  Object.keys(D.holdings).forEach(t => { const v = yw[t] || 0; $("hf_" + t).style.width = Math.min(100, v / 0.4 * 100) + "%"; $("hn_" + t).textContent = pct(v, 0); });
+
+  // scorecard
+  $("scoreTitle").textContent = `Scorecard vs ${benchName}`;
+  const cols = [["ours", "Our portfolio", "#4f46e5"], ["yours", "Your mix", "#10b981"], ["bench", benchName, "#94a3b8"]];
+  const absRows = [["Average return", "avg", "p", 1], ["Compound return (CAGR)", "cagr", "p", 1], ["Volatility", "vol", "p", -1], ["Sharpe ratio", "sharpe", "n", 1], ["Maximum drawdown", "mdd", "p", 1]];
+  const relRows = [["Beta (not annualized)", "beta", "n"], ["Alpha", "alpha", "p"], ["Tracking error", "te", "p"], ["Information ratio", "ir", "n"]];
+  const f = (v, t) => t === "p" ? pct(v, 2) : v.toFixed(2).replace("-", "−");
+  let html = `<tr><th></th>${cols.map(([, lab, c]) => `<th><span style="background:${c}"></span>${lab}</th>`).join("")}</tr>`;
+  absRows.forEach(([lab, key, t, dir]) => {
+    const vals = cols.map(([k]) => A[k][key]); const best = dir > 0 ? Math.max(...vals) : Math.min(...vals);
+    html += `<tr><td>${lab}</td>${vals.map(v => `<td class="${v === best ? "best" : ""}"><b style="font-weight:${v === best ? 700 : 500}">${f(v, t)}</b></td>`).join("")}</tr>`;
+  });
+  relRows.forEach(([lab, key, t], i) => {
+    html += `<tr class="${i === 0 ? "sep" : ""}"><td>${lab}</td><td>${f(Rm.ours[key], t)}</td><td>${f(Rm.yours[key], t)}</td><td style="color:#94a3b8">–</td></tr>`;
+  });
+  $("score").innerHTML = html;
+}
+
+update();
+</script>
+</body>
+</html>
