@@ -27,7 +27,7 @@ import yfinance as yf
 # ========================================================================================
 # 1. SETTINGS (same as the notebook)
 # ========================================================================================
-APP_NAME = "Conservative Starter Portfolio"     # change the name shown at the top here
+APP_NAME = "SteadyStart"     # change the name shown at the top here
 TEAM = ["Rimi Masai", "Lotta Carola Orban", "Kristof Johannes Weiblen", "Joris Adema", "Beatrice Vinaccia"]
 
 START = "2011-10-01"
